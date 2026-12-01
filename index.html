@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chaîn’Quest – Le jeu des chaînes | Bahri Ayda</title>
+    <style>
+      :root {
+        --primary: #4f46e5;
+        --primary-dark: #3730a3;
+        --secondary: #0ea5e9;
+        --success: #16a34a;
+        --success-bg: #dcfce7;
+        --danger: #dc2626;
+        --danger-bg: #fee2e2;
+        --bg: #f1f5f9;
+        --card: #ffffff;
+        --text: #1e293b;
+        --muted: #64748b;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+
+      body {
+        background: linear-gradient(135deg, #e0e7ff 0%, #f1f5f9 100%);
+        color: var(--text);
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        padding: 20px;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 780px;
+        background: var(--card);
+        border-radius: 18px;
+        box-shadow: 0 12px 30px rgba(15, 23, 42, 0.1);
+        padding: 32px;
+        margin-top: 20px;
+      }
+
+      header {
+        text-align: center;
+        margin-bottom: 24px;
+      }
+
+      header h1 {
+        font-size: 2.1rem;
+        color: var(--primary);
+        margin-bottom: 8px;
+      }
+
+      header p {
+        color: var(--muted);
+        font-size: 1.05rem;
+      }
+
+      .author-badge {
+        display: inline-block;
+        margin-top: 10px;
+        background: #eef2ff;
+        color: var(--primary-dark);
+        padding: 5px 14px;
+        border-radius: 999px;
+        font-size: 0.9rem;
+        font-weight: 600;
+      }
+
+      .nav-buttons {
+        display: flex;
+        gap: 14px;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin-bottom: 24px;
+      }
+
+      button {
+        border: none;
+        border-radius: 10px;
+        padding: 12px 22px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform 0.15s ease, background 0.2s ease,
+          box-shadow 0.2s ease;
+      }
+
+      button:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 14px rgba(0, 0, 0, 0.1);
+      }
+
+      button:disabled {
+        cursor: default;
+        opacity: 0.85;
+      }
+
+      .btn-play {
+        background: var(--primary);
+        color: #fff;
+      }
+
+      .btn-play:hover {
+        background: var(--primary-dark);
+      }
+
+      .btn-memo {
+        background: var(--secondary);
+        color: #fff;
+      }
+
+      .btn-memo:hover {
+        background: #0284c7;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      /* Aide-mémoire */
+      .memo-section {
+        background: #f8fafc;
+        border: 1px solid #cbd5e1;
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 20px;
+      }
+
+      .memo-section h2 {
+        color: var(--secondary);
+        margin-bottom: 14px;
+        font-size: 1.3rem;
+      }
+
+      .memo-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.95rem;
+      }
+
+      .memo-table th,
+      .memo-table td {
+        border: 1px solid #cbd5e1;
+        padding: 10px;
+        text-align: left;
+      }
+
+      .memo-table th {
+        background: #e2e8f0;
+        color: var(--text);
+      }
+
+      code {
+        background: #e2e8f0;
+        padding: 2px 6px;
+        border-radius: 5px;
+        font-family: Consolas, monospace;
+        color: #b91c1c;
+      }
+
+      /* Zone de Quiz */
+      .quiz-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+        font-weight: 600;
+        color: var(--muted);
+      }
+
+      .progress-bar {
+        width: 100%;
+        height: 10px;
+        background: #e2e8f0;
+        border-radius: 999px;
+        overflow: hidden;
+        margin-bottom: 22px;
+      }
+
+      .progress-fill {
+        height: 100%;
+        width: 0%;
+        background: var(--primary);
+        transition: width 0.3s ease;
+      }
+
+      .question-box {
+        font-size: 1.18rem;
+        font-weight: 600;
+        margin-bottom: 18px;
+        line-height: 1.5;
+      }
+
+      .options-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .option-btn {
+        text-align: left;
+        background: #f8fafc;
+        border: 2px solid #cbd5e1;
+        color: var(--text);
+        padding: 14px 18px;
+        font-weight: 500;
+      }
+
+      .option-btn:hover:not(:disabled) {
+        border-color: var(--primary);
+        background: #eef2ff;
+      }
+
+      .option-btn.correct {
+        background: var(--success-bg);
+        border-color: var(--success);
+        color: #14532d;
+        font-weight: 600;
+      }
+
+      .option-btn.wrong {
+        background: var(--danger-bg);
+        border-color: var(--danger);
+        color: #7f1d1d;
+      }
+
+      .feedback {
+        margin-top: 18px;
+        padding: 14px;
+        border-radius: 10px;
+        font-size: 0.98rem;
+        line-height: 1.45;
+      }
+
+      .feedback.ok {
+        background: var(--success-bg);
+        color: #14532d;
+        border-left: 5px solid var(--success);
+      }
+
+      .feedback.ko {
+        background: var(--danger-bg);
+        color: #7f1d1d;
+        border-left: 5px solid var(--danger);
+      }
+
+      .next-container {
+        margin-top: 20px;
+        text-align: right;
+      }
+
+      /* Résultat final */
+      .result-box {
+        text-align: center;
+        padding: 20px 10px;
+      }
+
+      .result-box h2 {
+        font-size: 1.7rem;
+        color: var(--primary);
+        margin-bottom: 10px;
+      }
+
+      .score-circle {
+        font-size: 2.2rem;
+        font-weight: 700;
+        color: var(--success);
+        margin: 16px 0;
+      }
+
+      footer {
+        margin-top: 28px;
+        text-align: center;
+        font-size: 0.9rem;
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1>🧵 Chaîn’Quest</h1>
+        <p>
+          Maîtrise les chaînes de caractères, leurs fonctions prédéfinies et les
+          algorithmes
+        </p>
+        <div class="author-badge">Conception : Bahri Ayda</div>
+      </header>
+
+      <div class="nav-buttons">
+        <button class="btn-play" id="btn-start">🎮 Jouer</button>
+        <button class="btn-memo" id="btn-toggle-memo">📘 Aide-mémoire</button>
+      </div>
+
+      <!-- Section Aide-mémoire -->
+      <section id="memo-panel" class="memo-section hidden">
+        <h2>📘 Aide-mémoire : Les chaînes de caractères</h2>
+        <table class="memo-table">
+          <thead>
+            <tr>
+              <th>Opération / Fonction</th>
+              <th>Syntaxe (Algo / Python)</th>
+              <th>Rôle et Exemple</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Longueur</strong></td>
+              <td><code>long(ch)</code> / <code>len(ch)</code></td>
+              <td>
+                Renvoie le nombre de caractères. Ex : <code>len("Algo")</code> →
+                <strong>4</strong>
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Concaténation</strong></td>
+              <td><code>ch1 + ch2</code></td>
+              <td>
+                Assemble deux chaînes. Ex : <code>"In" + "fo"</code> →
+                <strong>"Info"</strong>
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Accès par indice</strong></td>
+              <td><code>ch[i]</code></td>
+              <td>
+                Caractère à la position <code>i</code> (début à 0). Ex :
+                <code>"Code"[0]</code> → <strong>"C"</strong>
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Sous-chaîne</strong></td>
+              <td><code>sous_chaine(ch, d, f)</code> / <code>ch[d:f]</code></td>
+              <td>
+                Extrait une portion de l'indice <code>d</code> à
+                <code>f-1</code>. Ex : <code>"Python"[0:3]</code> →
+                <strong>"Pyt"</strong>
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Recherche</strong></td>
+              <td><code>pos(c, ch)</code> / <code>ch.find(c)</code></td>
+              <td>Renvoie l'indice de la 1ère occurrence (ou -1 si absent).</td>
+            </tr>
+            <tr>
+              <td><strong>Conversion</strong></td>
+              <td><code>str(n)</code> / <code>int(ch)</code></td>
+              <td>
+                Convertit un nombre en chaîne ou une chaîne numérique en entier.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- Section Quiz -->
+      <section id="quiz-panel" class="hidden">
+        <div class="quiz-header">
+          <span id="question-counter">Question 1 / 8</span>
+          <span id="score-display">Score : 0</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+
+        <div class="question-box" id="question-text"></div>
+        <div class="options-list" id="options-container"></div>
+        <div class="feedback hidden" id="feedback-box"></div>
+
+        <div class="next-container">
+          <button class="btn-play hidden" id="btn-next">
+            Question suivante ➔
+          </button>
+        </div>
+      </section>
+
+      <!-- Section Résultat -->
+      <section id="result-panel" class="result-box hidden">
+        <h2>🎉 Quiz terminé !</h2>
+        <p id="result-message"></p>
+        <div class="score-circle" id="final-score"></div>
+        <button class="btn-play" id="btn-restart">🔄 Rejouer</button>
+      </section>
+    </div>
+
+    <footer>
+      Créé par <strong>Bahri Ayda</strong> — Ressource pédagogique interactive
+      sur les chaînes de caractères
+    </footer>
+
+    <script>
+      const quizData = [
+        {
+          question:
+            'Quelle est la valeur renvoyée par len("Algorithme") en Python ?',
+          options: ["9", "10", "11", "Erreur"],
+          correct: 1,
+          explanation: 'Le mot "Algorithme" contient exactement 10 lettres.',
+        },
+        {
+          question:
+            'Si ch = "Tunisie", que renvoie l\'expression ch[0] + ch[6] ?',
+          options: ['"Tu"', '"Te"', '"ui"', '"Ts"'],
+          correct: 1,
+          explanation:
+            "ch[0] est le premier caractère ('T') et ch[6] est le 7e caractère ('e'). Leur concaténation donne \"Te\".",
+        },
+        {
+          question:
+            "Quelle instruction permet de coller deux chaînes ch1 et ch2 ?",
+          options: ["ch1 * ch2", "ch1 + ch2", "ch1 & ch2", "append(ch1, ch2)"],
+          correct: 1,
+          explanation:
+            "L'opérateur + permet de concaténer (assembler) deux chaînes de caractères.",
+        },
+        {
+          question: 'Que renvoie "Informatique"[0:4] en Python ?',
+          options: ['"Info"', '"Infor"', '"nfor"', '"In"'],
+          correct: 0,
+          explanation:
+            'Le découpage [0:4] extrait les caractères aux indices 0, 1, 2 et 3 (l\'indice 4 est exclu), soit "Info".',
+        },
+        {
+          question:
+            "Quelle fonction permet de convertir l'entier 2026 en chaîne de caractères ?",
+          options: ["int(2026)", "chr(2026)", "str(2026)", "ord(2026)"],
+          correct: 2,
+          explanation:
+            'str(2026) renvoie la chaîne "2026", permettant ensuite des opérations sur les chaînes.',
+        },
+        {
+          question: 'Que vaut "Bac" * 3 en Python ?',
+          options: ["Erreur de type", '"Bac3"', '"BacBacBac"', "9"],
+          correct: 2,
+          explanation:
+            'Multiplier une chaîne par un entier n la répète n fois : "BacBacBac".',
+        },
+        {
+          question: 'Que renvoie "programmation".find("z") ?',
+          options: ["0", "False", "-1", "None"],
+          correct: 2,
+          explanation:
+            "La méthode find() renvoie -1 lorsque la sous-chaîne recherchée n'existe pas dans la chaîne.",
+        },
+        {
+          question:
+            "Quel est l'indice du dernier caractère d'une chaîne ch de longueur N (indexée à partir de 0) ?",
+          options: ["N", "N - 1", "N + 1", "0"],
+          correct: 1,
+          explanation:
+            "Comme l'indexation commence à 0, les indices vont de 0 à N - 1.",
+        },
+      ];
+
+      let currentIndex = 0;
+      let score = 0;
+
+      const memoPanel = document.getElementById("memo-panel");
+      const quizPanel = document.getElementById("quiz-panel");
+      const resultPanel = document.getElementById("result-panel");
+
+      const btnStart = document.getElementById("btn-start");
+      const btnToggleMemo = document.getElementById("btn-toggle-memo");
+      const btnNext = document.getElementById("btn-next");
+      const btnRestart = document.getElementById("btn-restart");
+
+      const questionCounter = document.getElementById("question-counter");
+      const scoreDisplay = document.getElementById("score-display");
+      const progressFill = document.getElementById("progress-fill");
+      const questionText = document.getElementById("question-text");
+      const optionsContainer = document.getElementById("options-container");
+      const feedbackBox = document.getElementById("feedback-box");
+
+      btnToggleMemo.addEventListener("click", () => {
+        memoPanel.classList.toggle("hidden");
+      });
+
+      btnStart.addEventListener("click", startQuiz);
+      btnRestart.addEventListener("click", startQuiz);
+
+      function startQuiz() {
+        currentIndex = 0;
+        score = 0;
+        resultPanel.classList.add("hidden");
+        quizPanel.classList.remove("hidden");
+        loadQuestion();
+      }
+
+      function loadQuestion() {
+        const current = quizData[currentIndex];
+        questionCounter.textContent = `Question ${currentIndex + 1} / ${
+          quizData.length
+        }`;
+        scoreDisplay.textContent = `Score : ${score}`;
+        progressFill.style.width = `${(currentIndex / quizData.length) * 100}%`;
+
+        questionText.textContent = current.question;
+        optionsContainer.innerHTML = "";
+        feedbackBox.classList.add("hidden");
+        btnNext.classList.add("hidden");
+
+        current.options.forEach((opt, idx) => {
+          const button = document.createElement("button");
+          button.className = "option-btn";
+          button.textContent = opt;
+          button.addEventListener("click", () => selectAnswer(idx, button));
+          optionsContainer.appendChild(button);
+        });
+      }
+
+      function selectAnswer(selectedIndex, selectedButton) {
+        const current = quizData[currentIndex];
+        const allButtons = optionsContainer.querySelectorAll("button");
+
+        allButtons.forEach((btn, idx) => {
+          btn.disabled = true;
+          if (idx === current.correct) {
+            btn.classList.add("correct");
+          }
+        });
+
+        if (selectedIndex === current.correct) {
+          score++;
+          scoreDisplay.textContent = `Score : ${score}`;
+          feedbackBox.className = "feedback ok";
+          feedbackBox.innerHTML = `✅ <strong>Bravo !</strong> ${current.explanation}`;
+        } else {
+          selectedButton.classList.add("wrong");
+          feedbackBox.className = "feedback ko";
+          feedbackBox.innerHTML = `❌ <strong>Incorrect.</strong> ${current.explanation}`;
+        }
+
+        feedbackBox.classList.remove("hidden");
+        btnNext.classList.remove("hidden");
+      }
+
+      btnNext.addEventListener("click", () => {
+        currentIndex++;
+        if (currentIndex < quizData.length) {
+          loadQuestion();
+        } else {
+          showResults();
+        }
+      });
+
+      function showResults() {
+        quizPanel.classList.add("hidden");
+        resultPanel.classList.remove("hidden");
+        progressFill.style.width = "100%";
+
+        const finalScore = document.getElementById("final-score");
+        const resultMessage = document.getElementById("result-message");
+
+        finalScore.textContent = `${score} / ${quizData.length}`;
+
+        if (score === quizData.length) {
+          resultMessage.textContent =
+            "Excellent travail ! Tu maîtrises parfaitement les chaînes de caractères.";
+        } else if (score >= quizData.length / 2) {
+          resultMessage.textContent =
+            "Bon résultat ! Consulte l'aide-mémoire pour perfectionner tes réponses.";
+        } else {
+          resultMessage.textContent =
+            "Continue de t'entraîner avec l'aide-mémoire et retente ta chance !";
+        }
+      }
+    </script>
+  </body>
+</html>
